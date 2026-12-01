@@ -68,7 +68,17 @@ function correspondeNivelAcessibilidade(
   competicao: CompeticaoDetalhe,
   nivelSelecionado: string,
 ): boolean {
-  return !nivelSelecionado || competicao.nivelAcessibilidade === nivelSelecionado;
+  if (nivelSelecionado === "acessiveis") {
+    const nivel = competicao.nivelAcessibilidade.trim();
+    return Boolean(nivel) && nivel.toLocaleLowerCase("pt-BR") !== "sem acessibilidade";
+  }
+
+  if (nivelSelecionado === "sem-acessibilidade") {
+    const nivel = competicao.nivelAcessibilidade.trim();
+    return !nivel || nivel.toLocaleLowerCase("pt-BR") === "sem acessibilidade";
+  }
+
+  return competicao.nivelAcessibilidade === nivelSelecionado;
 }
 
 export function DashboardCompeticoes() {
@@ -78,7 +88,7 @@ export function DashboardCompeticoes() {
     [competicoes],
   );
   const [busca, setBusca] = useState("");
-  const [nivelAcessibilidadeSelecionado, setNivelAcessibilidadeSelecionado] = useState("");
+  const [nivelAcessibilidadeSelecionado, setNivelAcessibilidadeSelecionado] = useState("acessiveis");
   const [cidadeSelecionada, setCidadeSelecionada] = useState(
     cidades.includes("Arapiraca") ? "Arapiraca" : (cidades[0] ?? ""),
   );
@@ -108,7 +118,7 @@ export function DashboardCompeticoes() {
             <div className="flex flex-wrap items-center gap-2">
               <label
                 htmlFor="nivel-acessibilidade"
-                className="text-xs font-bold text-[#1f2937]"
+                className="text-sm font-bold text-[#1f2937]"
               >
                 Nível de acessibilidade
               </label>
@@ -116,14 +126,15 @@ export function DashboardCompeticoes() {
                 id="nivel-acessibilidade"
                 value={nivelAcessibilidadeSelecionado}
                 onChange={(event) => setNivelAcessibilidadeSelecionado(event.target.value)}
-                className="min-h-11 max-w-[180px] rounded-xl border border-[#94a3b8] bg-white px-3 text-xs text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
+                className="min-h-11 w-[260px] rounded-xl border border-[#94a3b8] bg-white px-3 text-xs text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
               >
-                <option value="">Nenhum</option>
+                <option value="acessiveis">Competições acessíveis</option>
                 {niveisAcessibilidade.map((nivel) => (
                   <option key={nivel} value={nivel}>
                     {nivel}
                   </option>
                 ))}
+                <option value="sem-acessibilidade">Sem acessibilidade</option>
               </select>
             </div>
             <label className="relative block">

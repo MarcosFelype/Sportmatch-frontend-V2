@@ -135,7 +135,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
           </div>
         </header>
 
-        <div className="relative mb-6 h-48 overflow-hidden rounded-2xl sm:h-64">
+        <div className="relative mb-6 aspect-[1100/406] overflow-hidden rounded-2xl">
           <Image
             src="/volei_praia_imagem.svg"
             alt={`Partida de ${competicao.modalidade} na praia`}
