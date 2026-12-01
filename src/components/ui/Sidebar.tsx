@@ -54,17 +54,14 @@ export function Sidebar() {
   return (
     <aside className="shrink-0 border-b border-[#e2e8f0] bg-white px-4 py-3 md:sticky md:top-0 md:h-screen md:w-[166px] md:border-b-0 md:border-r md:px-3.5 md:py-4">
       <div className="flex items-center justify-between gap-4 md:block">
-        <Link href="/dashboard" aria-label="SportMatch - página inicial" className="inline-flex min-h-11 items-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]">
-          <Image
-            src="/Logo%20Container.svg"
-            alt="SportMatch"
-            width={160}
-            height={48}
-            priority
-            className="h-9 w-auto md:h-8 md:max-w-[134px]"
-          />
-        </Link>
-
+        <Image
+          src="/Logo%20Container.svg"
+          alt="Logo do SportMatch"
+          width={160}
+          height={48}
+          priority
+          className="h-9 w-auto md:h-8 md:max-w-[134px]"
+        />
         <nav aria-label="Menu principal" className="flex gap-1 overflow-x-auto md:mt-4 md:flex-col md:gap-1.5">
           {navigation.map(({ label, href, icon }) => {
             const isActive = pathname === href || (href === "/dashboard" && pathname.startsWith("/dashboard"));

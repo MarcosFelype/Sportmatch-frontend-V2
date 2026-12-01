@@ -119,14 +119,15 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
             </h1>
           </div>
           <div
+            role="group"
             tabIndex={0}
-            aria-label={`Resumo da competição: ${competicao.atletasInscritos} de ${competicao.limiteAtletas} atletas inscritos. Valor: ${competicao.valorInscricao === 0 ? "gratuito" : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`}.`}
+            aria-label={`${competicao.atletasInscritos} de ${competicao.limiteAtletas} atletas inscritos na competição. Valor: ${competicao.valorInscricao === 0 ? "gratuito" : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`}.`}
             className="order-2 flex items-center gap-3 text-sm font-semibold sm:order-2 sm:ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2"
           >
-            <span className="rounded-full bg-[#fef3c7] px-3 py-2 text-[#713f12]">
+            <span aria-hidden="true" className="rounded-full bg-[#fef3c7] px-3 py-2 text-[#713f12]">
               {competicao.atletasInscritos}/{competicao.limiteAtletas} atletas
             </span>
-            <span className="text-[#166534]">
+            <span aria-hidden="true" className="text-[#166534]">
               {competicao.valorInscricao === 0
                 ? "Gratuito"
                 : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`}
@@ -145,7 +146,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b2f4f]/70 to-transparent px-6 pb-5 pt-12 text-white">
             <p className="text-sm font-semibold">{competicao.modalidade}</p>
-            <p className="text-lg font-bold">{competicao.cidade}</p>
+            <p className="text-lg font-bold">{competicao.endereco + "," +competicao.cidade}</p>
           </div>
         </div>
 
