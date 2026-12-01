@@ -87,9 +87,7 @@ export function InscricoesProvider({ children }: InscricoesProviderProps) {
   return (
     <InscricoesContext.Provider value={contextValue}>
       {children}
-      {toastKey > 0 && (
-        <ToastInscricao mensagem={toastMensagem} />
-      )}
+      <ToastInscricao mensagem={toastKey > 0 ? toastMensagem : ""} />
     </InscricoesContext.Provider>
   );
 }
