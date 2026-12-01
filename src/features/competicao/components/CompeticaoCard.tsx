@@ -88,13 +88,13 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
         ].filter(Boolean).join(". ")}
         className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
       >
-        <div className="relative h-28 overflow-hidden rounded-md sm:h-32">
+        <div className="relative aspect-[1100/406] overflow-hidden rounded-md">
           <Image
             src="/volei_praia_imagem.svg"
             alt="Imagem ilustrativa da competição"
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1100px) 35vw, 25vw"
-            className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+            className="object-cover"
           />
           <span
             aria-label={`${competicao.atletasInscritos} de ${competicao.limiteAtletas} atletas inscritos`}
