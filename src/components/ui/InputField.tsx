@@ -56,7 +56,7 @@ export function InputField({
         min={min}
         max={max}
         step={step}
-        {...register(field)}
+        {...register(field, type === "number" ? { valueAsNumber: true } : undefined)}
         className={[
           "h-12 w-full rounded-xl border bg-[#f8fafc] px-3 text-sm text-[#0f172a] shadow-sm transition",
           "placeholder:text-slate-400 focus:border-[#f59e0b] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#fcd7a5]",

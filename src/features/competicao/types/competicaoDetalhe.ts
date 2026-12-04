@@ -1,19 +1,26 @@
 export type CompeticaoDetalhe = {
   id: string;
+  imagemUrl?: string | null;
+  descricaoImagem?: string | null;
+  situacao?: "abertas" | "andamento" | "encerradas";
   nome: string;
   esporte: string;
   modalidade: string;
   categoria: string;
   subcategoria: string;
   formato: string;
-  nivelAcessibilidade: string;
+  tipoCompeticao?: "individual" | "coletivo";
+  tiposAcessibilidade: string[];
   atletasPorEquipe: {
     maximo: number;
     minimo: number;
   };
   atletasInscritos: number;
   limiteAtletas: number;
+  equipesInscritas: number;
+  limiteEquipes: number;
   valorInscricao: number;
+  espacoId: string;
   espacoEsportivo: string;
   endereco: string;
   cidade: string;

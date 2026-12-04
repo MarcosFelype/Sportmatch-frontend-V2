@@ -11,6 +11,8 @@ type SelectFieldProps = {
   options: Array<{ value: string; label: string }>;
   placeholder: string;
   required?: boolean;
+  disabled?: boolean;
+  value?: string;
 };
 
 export function SelectField({
@@ -22,6 +24,8 @@ export function SelectField({
   options,
   placeholder,
   required = true,
+  disabled = false,
+  value,
 }: SelectFieldProps) {
   const hasError = Boolean(error);
   const descriptionId = hasError ? `${id}-error` : undefined;
@@ -39,15 +43,17 @@ export function SelectField({
 
       <select
         id={id}
-        defaultValue=""
+        disabled={disabled}
         aria-required={required}
         aria-invalid={hasError}
         aria-describedby={descriptionId}
         {...register(field)}
+        {...(value === undefined ? { defaultValue: "" } : { value })}
         className={[
           "h-12 w-full rounded-xl border bg-[#f8fafc] px-3 text-sm text-[#0f172a] shadow-sm transition",
           "focus:border-[#f59e0b] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#fcd7a5]",
           hasError ? "border-red-400 bg-red-50 focus:border-red-500 focus:ring-red-200" : "border-slate-200",
+          disabled ? "cursor-not-allowed opacity-60" : "",
         ].join(" ")}
       >
         <option value="" disabled>

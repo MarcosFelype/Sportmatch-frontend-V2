@@ -1,7 +1,7 @@
 export interface CadastroEspacoFormData {
   nome: string;
   tiposEspaco: string[];
-  esportePrincipal: string;
+  esportesSuportados: string[];
   descricao: string;
   caracteristicasAcessibilidade: string[];
   cep: string;
@@ -10,4 +10,5 @@ export interface CadastroEspacoFormData {
   bairro: string;
   endereco: string;
   imagemCapa?: File | null;
+  descricaoImagem: string;
 }

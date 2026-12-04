@@ -1,4 +1,4 @@
-import { EspacoForm } from "@/features/espaco/components/EspacoForm";
+import { NovoEspaco } from "@/features/espaco/components/NovoEspaco";
 
 export const metadata = {
   title: "Novo Espaço | SportMatch",
@@ -6,5 +6,5 @@ export const metadata = {
 };
 
 export default function NovoEspacoPage() {
-  return <EspacoForm />;
+  return <NovoEspaco />;
 }

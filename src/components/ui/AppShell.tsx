@@ -4,6 +4,7 @@ import { Suspense, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
 
 import { Sidebar } from "@/components/ui/Sidebar";
+import { PerfilUsuarioAtualProvider } from "@/features/usuario/hooks/usePerfilUsuarioAtual";
 
 type AppShellProps = {
   children: ReactNode;
@@ -11,9 +12,11 @@ type AppShellProps = {
 
 export function AppShell({ children }: AppShellProps) {
   return (
-    <Suspense fallback={children}>
-      <PathnameShell>{children}</PathnameShell>
-    </Suspense>
+    <PerfilUsuarioAtualProvider>
+      <Suspense fallback={children}>
+        <PathnameShell>{children}</PathnameShell>
+      </Suspense>
+    </PerfilUsuarioAtualProvider>
   );
 }
 
@@ -25,7 +28,7 @@ function PathnameShell({ children }: AppShellProps) {
   }
 
   return (
-    <div className="mx-auto flex min-h-screen max-w-[1500px] flex-col bg-[#f4f5f7] shadow-[0_0_0_1px_rgba(15,23,42,0.04)] md:flex-row">
+    <div className="flex min-h-screen w-full flex-col bg-[#f4f5f7] md:flex-row">
       <Sidebar />
       <div className="min-w-0 flex-1">{children}</div>
     </div>

@@ -1,13 +1,16 @@
 /* eslint-disable jsx-a11y/no-noninteractive-tabindex -- The card itself is a named focus stop for screen-reader users. */
 import Image from "next/image";
 import Link from "next/link";
-import { useId } from "react";
+import { useCallback, useId, useState } from "react";
 
 import { useInscricoes } from "@/features/competicao/hooks/useInscricoes";
+import { InscricaoCompeticaoForm } from "@/features/competicao/components/InscricaoCompeticaoForm";
 import type { CompeticaoDetalhe } from "@/features/competicao/types/competicaoDetalhe";
+import { urlDaApi } from "@/lib/http";
 
 type CompeticaoCardProps = {
   competicao: CompeticaoDetalhe;
+  compactoDashboard?: boolean;
 };
 
 function IconeInfo({ tipo }: { tipo: "participantes" | "calendario" | "horario" | "local" }) {
@@ -60,14 +63,24 @@ function formatarData(data: string): string {
   return dia && mes && ano ? `${dia}/${mes}/${ano}` : data;
 }
 
-export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
+export function CompeticaoCard({ competicao, compactoDashboard = false }: CompeticaoCardProps) {
   const nomeId = useId();
+  const [mostrarFormulario, setMostrarFormulario] = useState(false);
   const { inscricoesAtleta, inscrever, cancelarInscricao } = useInscricoes();
+  const fecharFormulario = useCallback(() => setMostrarFormulario(false), []);
   const atletaInscrito = inscricoesAtleta.includes(competicao.id);
-  const inscricoesEsgotadas = competicao.atletasInscritos >= competicao.limiteAtletas;
-  const nivelAcessibilidade = competicao.nivelAcessibilidade.trim();
-  const descricaoAcessibilidade = nivelAcessibilidade
-    ? `Acessível para pessoas com ${nivelAcessibilidade}`
+  const coletiva = competicao.tipoCompeticao
+    ? competicao.tipoCompeticao === "coletivo"
+    : competicao.atletasPorEquipe.minimo > 1 || competicao.atletasPorEquipe.maximo > 1;
+  const inscricoesEsgotadas =
+    competicao.atletasInscritos >= competicao.limiteAtletas
+    || (coletiva && competicao.equipesInscritas >= competicao.limiteEquipes);
+  const minimoEquipe = Math.max(1, competicao.atletasPorEquipe.minimo);
+  const vagasRestantes = competicao.limiteAtletas - competicao.atletasInscritos;
+  const vagasInsuficientesParaEquipe = coletiva && vagasRestantes < minimoEquipe;
+  const tiposAcessibilidade = competicao.tiposAcessibilidade.filter(Boolean);
+  const descricaoAcessibilidade = tiposAcessibilidade.length > 0
+    ? `Tipos de acessibilidade: ${tiposAcessibilidade.join(", ")}`
     : "";
   const valor = competicao.valorInscricao === 0
     ? "Gratuito"
@@ -77,12 +90,13 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
     <article
       aria-labelledby={nomeId}
       tabIndex={0}
-      className="rounded-lg bg-white p-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2"
+      className="w-full max-w-[320px] rounded-lg bg-white p-2 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2"
     >
       <Link
         href={`/competicoes/${competicao.id}`}
         aria-label={[
           competicao.nome,
+          competicao.imagemUrl ? competicao.descricaoImagem : "",
           descricaoAcessibilidade,
           `Ver detalhes da competição ${competicao.nome}`,
         ].filter(Boolean).join(". ")}
@@ -90,18 +104,25 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
       >
         <div className="relative h-28 overflow-hidden rounded-md sm:h-32">
           <Image
-            src="/volei_praia_imagem.svg"
-            alt="Imagem ilustrativa da competição"
+            src={competicao.imagemUrl ? urlDaApi(competicao.imagemUrl) : "/volei_praia_imagem.svg"}
+            alt={competicao.imagemUrl
+              ? competicao.descricaoImagem || `Imagem da competição ${competicao.nome}`
+              : "Imagem ilustrativa da competição"}
             fill
             sizes="(max-width: 640px) 100vw, (max-width: 1100px) 35vw, 25vw"
             className="object-cover transition-transform duration-200 group-hover:scale-[1.02]"
+            unoptimized={Boolean(competicao.imagemUrl)}
           />
           <span
-            aria-label={`${competicao.atletasInscritos} de ${competicao.limiteAtletas} atletas inscritos`}
+            aria-label={coletiva
+              ? `${competicao.equipesInscritas} de ${competicao.limiteEquipes} equipes inscritas`
+              : `${competicao.atletasInscritos} de ${competicao.limiteAtletas} atletas inscritos`}
             className="absolute right-2 top-2 inline-flex items-center gap-1 rounded-full bg-white/90 px-2 py-1 text-[10px] font-semibold text-[#0b2f4f]"
           >
             <IconeInfo tipo="participantes" />
-            {competicao.atletasInscritos}/{competicao.limiteAtletas}
+            {coletiva
+              ? `${competicao.equipesInscritas}/${competicao.limiteEquipes} equipes`
+              : `${competicao.atletasInscritos}/${competicao.limiteAtletas} atletas`}
           </span>
         </div>
 
@@ -150,24 +171,40 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
           <span className="line-clamp-1">{competicao.espacoEsportivo}</span>
         </p>
 
-        <span className="mt-2 inline-flex min-h-8 items-center gap-1 text-[10px] font-semibold text-[#0b2f4f]">
+        <span className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-[#0b2f4f] transition hover:text-[#7c2d12] focus-visible:rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2">
           Ver mais
-          <span aria-hidden="true" className="text-sm text-[#c2410c]">→</span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            className="h-5 w-5 text-[#f39a4f]"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          >
+            <path d="M4 12h15M13 5l7 7-7 7" />
+          </svg>
         </span>
       </Link>
-      {inscricoesEsgotadas && !atletaInscrito && (
+      {!compactoDashboard && inscricoesEsgotadas && !atletaInscrito && (
         <p className="mt-1 text-xs font-semibold text-[#9f1239]">
           Todas as inscrições estão preenchidas.
         </p>
       )}
-      <button
+      {!compactoDashboard && !inscricoesEsgotadas && vagasInsuficientesParaEquipe && !atletaInscrito && (
+        <p className="mt-1 text-xs font-semibold text-[#9f1239]">
+          Não há vagas suficientes para uma equipe completa.
+        </p>
+      )}
+      {!compactoDashboard && <button
         type="button"
-        aria-label={`${atletaInscrito ? "Cancelar inscrição" : inscricoesEsgotadas ? "Inscrições esgotadas" : "Inscrever-se"} na competição ${competicao.nome}`}
-        disabled={!atletaInscrito && inscricoesEsgotadas}
+        aria-label={`${atletaInscrito ? "Cancelar inscrição" : inscricoesEsgotadas || vagasInsuficientesParaEquipe ? "Vagas insuficientes" : "Inscrever-se"} na competição ${competicao.nome}`}
+        disabled={!atletaInscrito && (inscricoesEsgotadas || vagasInsuficientesParaEquipe)}
         onClick={() =>
           atletaInscrito
             ? cancelarInscricao(competicao.id)
-            : inscrever(competicao.id)
+            : setMostrarFormulario(true)
         }
         className="mt-1 min-h-11 w-full rounded-md bg-[#c2410c] px-3 text-xs font-semibold text-white hover:bg-[#9a3412] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:bg-[#64748b] disabled:hover:bg-[#64748b]"
       >
@@ -175,8 +212,17 @@ export function CompeticaoCard({ competicao }: CompeticaoCardProps) {
           ? "Cancelar inscrição"
           : inscricoesEsgotadas
             ? "Inscrições esgotadas"
+            : vagasInsuficientesParaEquipe
+              ? "Vagas insuficientes"
             : "Inscrever-se"}
-      </button>
+      </button>}
+      {mostrarFormulario && !atletaInscrito ? (
+        <InscricaoCompeticaoForm
+          competicao={competicao}
+          onCancel={fecharFormulario}
+          onSubmit={(dados) => inscrever(competicao.id, dados)}
+        />
+      ) : null}
     </article>
   );
 }

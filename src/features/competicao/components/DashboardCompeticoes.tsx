@@ -6,14 +6,7 @@ import Link from "next/link";
 import { CompeticaoCard } from "@/features/competicao/components/CompeticaoCard";
 import { useInscricoes } from "@/features/competicao/hooks/useInscricoes";
 import type { CompeticaoDetalhe } from "@/features/competicao/types/competicaoDetalhe";
-
-const niveisAcessibilidade = [
-  "Deficiência visual",
-  "Deficiência motora",
-  "Deficiência cognitiva",
-  "Deficiência auditiva",
-  "Deficiência múltipla",
-];
+import { usePerfilUsuarioAtual } from "@/features/usuario/hooks/usePerfilUsuarioAtual";
 
 function obterCidade(cidadeCompleta: string): string {
   return cidadeCompleta.split(",").at(-1)?.replace(" - AL", "").trim() ?? cidadeCompleta;
@@ -64,42 +57,67 @@ function correspondeBusca(competicao: CompeticaoDetalhe, termo: string): boolean
   return texto.includes(termo.toLocaleLowerCase("pt-BR"));
 }
 
-function correspondeNivelAcessibilidade(
+function correspondeTipoAcessibilidade(
   competicao: CompeticaoDetalhe,
-  nivelSelecionado: string,
+  tipoSelecionado: string,
 ): boolean {
-  return !nivelSelecionado || competicao.nivelAcessibilidade === nivelSelecionado;
+  return !tipoSelecionado || competicao.tiposAcessibilidade.includes(tipoSelecionado);
 }
 
 export function DashboardCompeticoes() {
-  const { competicoes } = useInscricoes();
+  const { competicoes, inscricoesAtleta, carregando, erroCarregamento } = useInscricoes();
+  const { perfil, erro: erroPerfil } = usePerfilUsuarioAtual();
+  const nomeUsuario =
+    perfil?.dados.nomeSocial.trim() || perfil?.dados.nomeCompleto.trim() || "";
   const cidades = useMemo(
     () => Array.from(new Set(competicoes.map((competicao) => obterCidade(competicao.cidade)))),
     [competicoes],
   );
+  const tiposAcessibilidade = useMemo(
+    () => Array.from(new Set(competicoes.flatMap((competicao) => competicao.tiposAcessibilidade)))
+      .filter(Boolean)
+      .sort((a, b) => a.localeCompare(b, "pt-BR")),
+    [competicoes],
+  );
   const [busca, setBusca] = useState("");
-  const [nivelAcessibilidadeSelecionado, setNivelAcessibilidadeSelecionado] = useState("");
+  const [tipoAcessibilidadeSelecionado, setTipoAcessibilidadeSelecionado] = useState("");
   const [cidadeSelecionada, setCidadeSelecionada] = useState(
     cidades.includes("Arapiraca") ? "Arapiraca" : (cidades[0] ?? ""),
   );
   const termo = busca.trim();
   const minhasInscricoes = competicoes.filter((competicao) =>
+    inscricoesAtleta.includes(competicao.id) &&
     correspondeBusca(competicao, termo) &&
-    correspondeNivelAcessibilidade(competicao, nivelAcessibilidadeSelecionado),
+    correspondeTipoAcessibilidade(competicao, tipoAcessibilidadeSelecionado),
   );
   const competicoesLocais = competicoes.filter(
     (competicao) =>
       obterCidade(competicao.cidade) === cidadeSelecionada &&
       correspondeBusca(competicao, termo) &&
-      correspondeNivelAcessibilidade(competicao, nivelAcessibilidadeSelecionado),
+      correspondeTipoAcessibilidade(competicao, tipoAcessibilidadeSelecionado),
   );
 
   return (
-    <main className="min-h-screen bg-[#e5ebef] px-4 py-5 text-[#0b2f4f] sm:px-6 sm:py-7 lg:px-7">
-      <div className="mx-auto max-w-[1200px]">
-        <header className="mb-6 flex flex-wrap items-center justify-between gap-4">
+    <main className="min-h-screen bg-[#e5ebef] p-10 text-[#0b2f4f]">
+      <div className="w-full">
+        {erroCarregamento ? (
+          <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            {erroCarregamento}
+          </p>
+        ) : null}
+        {erroPerfil ? (
+          <p role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-800">
+            {erroPerfil}
+          </p>
+        ) : null}
+        {carregando ? (
+          <p role="status" className="mb-5 text-sm text-[#475569]">Carregando competições...</p>
+        ) : null}
+        <header className="mb-10 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-xl font-bold sm:text-2xl">Olá, João Silva</h1>
+            <h1 className="text-xl font-bold sm:text-2xl">
+              Olá{nomeUsuario ? `, ${nomeUsuario}` : ""}
+            </h1>
             <p className="mt-1 text-sm text-[#1f2937]">
               Pronto para entrar em quadra hoje?
             </p>
@@ -107,21 +125,21 @@ export function DashboardCompeticoes() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <label
-                htmlFor="nivel-acessibilidade"
+                htmlFor="tipo-acessibilidade"
                 className="text-xs font-bold text-[#1f2937]"
               >
-                Nível de acessibilidade
+                Tipo de acessibilidade
               </label>
               <select
-                id="nivel-acessibilidade"
-                value={nivelAcessibilidadeSelecionado}
-                onChange={(event) => setNivelAcessibilidadeSelecionado(event.target.value)}
+                id="tipo-acessibilidade"
+                value={tipoAcessibilidadeSelecionado}
+                onChange={(event) => setTipoAcessibilidadeSelecionado(event.target.value)}
                 className="min-h-11 max-w-[180px] rounded-xl border border-[#94a3b8] bg-white px-3 text-xs text-[#111827] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
               >
                 <option value="">Nenhum</option>
-                {niveisAcessibilidade.map((nivel) => (
-                  <option key={nivel} value={nivel}>
-                    {nivel}
+                {tiposAcessibilidade.map((tipo) => (
+                  <option key={tipo} value={tipo}>
+                    {tipo}
                   </option>
                 ))}
               </select>
@@ -149,7 +167,7 @@ export function DashboardCompeticoes() {
           </div>
         </header>
 
-        <section aria-labelledby="inscricoes-titulo" className="mb-7">
+        <section aria-labelledby="inscricoes-titulo" className="mb-10">
           <div className="mb-3 flex items-center gap-2">
             <IconeSecao />
             <h2 id="inscricoes-titulo" className="text-base font-bold">
@@ -157,9 +175,9 @@ export function DashboardCompeticoes() {
             </h2>
           </div>
           {minhasInscricoes.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-3.5">
+            <div className="grid grid-cols-[minmax(0,320px)] justify-start gap-10 md:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(2,minmax(0,320px))] 2xl:grid-cols-[repeat(3,minmax(0,320px))]">
               {minhasInscricoes.map((competicao) => (
-                <CompeticaoCard key={competicao.id} competicao={competicao} />
+                <CompeticaoCard key={competicao.id} competicao={competicao} compactoDashboard />
               ))}
             </div>
           ) : (
@@ -193,9 +211,9 @@ export function DashboardCompeticoes() {
             </label>
           </div>
           {competicoesLocais.length > 0 ? (
-            <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,210px),1fr))] gap-3.5">
+            <div className="grid grid-cols-[minmax(0,320px)] justify-start gap-10 md:grid-cols-[repeat(2,minmax(0,1fr))] lg:grid-cols-[repeat(2,minmax(0,320px))] 2xl:grid-cols-[repeat(3,minmax(0,320px))]">
               {competicoesLocais.map((competicao) => (
-                <CompeticaoCard key={competicao.id} competicao={competicao} />
+                <CompeticaoCard key={competicao.id} competicao={competicao} compactoDashboard />
               ))}
             </div>
           ) : (

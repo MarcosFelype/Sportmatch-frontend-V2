@@ -95,16 +95,16 @@ export function LoginFields({
 
       <div className="flex min-h-11 flex-wrap items-center justify-between gap-x-3 gap-y-1">
         <label
-          htmlFor="lembrarSenha"
+          htmlFor="lembrarEmail"
           className="flex min-h-11 cursor-pointer items-center gap-2 text-xs text-[#405466]"
         >
           <input
-            id="lembrarSenha"
+            id="lembrarEmail"
             type="checkbox"
-            {...form.register("lembrarSenha")}
+            {...form.register("lembrarEmail")}
             className="h-4 w-4 rounded border-slate-300 accent-[#9a4a12] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#9a4a12]"
           />
-          Lembrar minha senha
+          Lembrar meu e-mail
         </label>
         <button
           type="button"

@@ -4,7 +4,6 @@ import Link from "next/link";
 
 import { LoginFields } from "@/features/usuario/components/LoginFields";
 import { useLogin } from "@/features/usuario/hooks/useLogin";
-import { credenciaisDemo } from "@/features/usuario/services/login.service";
 
 export function LoginForm() {
   const {
@@ -25,10 +24,6 @@ export function LoginForm() {
       <p className="mt-2 text-sm text-[#405466]">
         aqui você encontra as melhores rachas na sua região
       </p>
-      <p className="mt-3 text-xs text-[#405466]">
-        Acesso de demonstração: {credenciaisDemo.email} / {credenciaisDemo.senha}
-      </p>
-
       <form className="mt-8 space-y-5" noValidate onSubmit={onSubmit}>
         {errors.root ? (
           <p role="alert" className="text-sm font-medium text-red-700">
