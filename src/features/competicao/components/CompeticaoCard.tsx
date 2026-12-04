@@ -102,7 +102,7 @@ export function CompeticaoCard({ competicao, compactoDashboard = false }: Compet
         ].filter(Boolean).join(". ")}
         className="group block rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c]"
       >
-        <div className="relative h-28 overflow-hidden rounded-md sm:h-32">
+        <div className="relative aspect-[1100/406] overflow-hidden rounded-md">
           <Image
             src={competicao.imagemUrl ? urlDaApi(competicao.imagemUrl) : "/volei_praia_imagem.svg"}
             alt={competicao.imagemUrl

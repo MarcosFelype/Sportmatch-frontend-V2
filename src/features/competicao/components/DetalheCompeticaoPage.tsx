@@ -292,6 +292,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
             </Link>
           </div>
           <div
+            role="group"
             tabIndex={0}
             aria-label={`Resumo da competição: ${resumoQuantidadeInscritos}. Valor: ${competicao.valorInscricao === 0 ? "gratuito" : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`}.`}
             className="order-2 flex items-center gap-3 text-sm font-semibold sm:order-2 sm:ml-auto focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#c2410c] focus-visible:ring-offset-2"
@@ -301,7 +302,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
                 ? `${competicao.equipesInscritas}/${competicao.limiteEquipes} equipes`
                 : `${competicao.atletasInscritos}/${competicao.limiteAtletas} atletas`}
             </span>
-            <span className="text-[#166534]">
+            <span aria-hidden="true" className="text-[#166534]">
               {competicao.valorInscricao === 0
                 ? "Gratuito"
                 : `R$ ${competicao.valorInscricao.toFixed(2).replace(".", ",")}`}
@@ -309,7 +310,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
           </div>
         </header>
 
-        <div className="relative mb-6 h-48 overflow-hidden rounded-2xl sm:h-64">
+        <div className="relative mb-6 aspect-[1100/406] overflow-hidden rounded-2xl">
           <Image
             src={competicao.imagemUrl ? urlDaApi(competicao.imagemUrl) : "/volei_praia_imagem.svg"}
             alt={competicao.descricaoImagem || `Imagem da competição ${competicao.nome}`}
@@ -322,7 +323,7 @@ export function DetalheCompeticaoPage({ competicaoId }: { competicaoId: string }
           />
           <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0b2f4f]/70 to-transparent px-6 pb-5 pt-12 text-white">
             <p className="text-sm font-semibold">{competicao.modalidade}</p>
-            <p className="text-lg font-bold">{competicao.cidade}</p>
+            <p className="text-lg font-bold">{competicao.endereco + "," +competicao.cidade}</p>
           </div>
         </div>
 

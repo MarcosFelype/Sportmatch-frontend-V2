@@ -4,7 +4,6 @@ type EditarCompeticaoPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export const instant = false;
 
 export default async function EditarCompeticaoPage({ params }: EditarCompeticaoPageProps) {
   const { id } = await params;

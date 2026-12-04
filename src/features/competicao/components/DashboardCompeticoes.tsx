@@ -142,6 +142,7 @@ export function DashboardCompeticoes() {
                     {tipo}
                   </option>
                 ))}
+                <option value="sem-acessibilidade">Sem acessibilidade</option>
               </select>
             </div>
             <label className="relative block">

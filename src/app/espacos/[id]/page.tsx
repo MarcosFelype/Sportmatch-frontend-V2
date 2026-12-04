@@ -4,7 +4,6 @@ type EspacoPageProps = {
   params: Promise<{ id: string }>;
 };
 
-export const instant = false;
 
 export default async function EspacoPage({ params }: EspacoPageProps) {
   const { id } = await params;
